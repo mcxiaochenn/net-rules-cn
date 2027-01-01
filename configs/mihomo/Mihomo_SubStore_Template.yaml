@@ -1,0 +1,508 @@
+# mihomo Sub-Store 专用模板（由 Sub-Store 自动注入 proxies 节点）
+# 维护与优化：ChenDusk — https://blog.mcxiaochen.top
+# 规则来源：https://github.com/mcxiaochenn/net-rules-cn
+# 基础模板：https://t.me/iKeLee & net-rules-cn
+# 适用版本：所有使用 mihomo 内核的程序（FlClash / Clash Verge Rev / Mihomo Party 等）
+# 使用说明：在 Sub-Store「文件」中将本文件设为远程模板并关联你的组合订阅即可
+
+port: 7890
+socks-port: 7891
+mixed-port: 7892
+redir-port: 7893
+tproxy-port: 7894
+
+unified-delay: true
+geodata-mode: false
+geodata-loader: standard
+geo-auto-update: true
+geo-update-interval: 24
+tcp-concurrent: true
+find-process-mode: strict
+global-client-fingerprint: chrome
+
+allow-lan: true
+mode: rule
+log-level: info
+ipv6: true
+udp: true
+
+external-controller: 0.0.0.0:9090
+# external-ui: ui
+# external-ui-url: 'https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip'
+
+geox-url:
+  mmdb: 'https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/Country.mmdb'
+  asn: 'https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/GeoLite2-ASN.mmdb'
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  force-domain:
+    - +.v2ex.com
+  skip-domain:
+    - Mijia Cloud
+
+tun:
+  enable: true
+  stack: system
+  dns-hijack:
+    - any:53
+  auto-route: true
+  auto-detect-interface: true
+
+# P2P下载端口
+listeners:
+  - name: socks5-in-1
+    type: socks
+    port: 10808
+    listen: 0.0.0.0
+    udp: true
+    users: []
+    proxy: DIRECT
+
+# DNS 配置（防 DNS 泄露方案：国内直连走国内 DoH，默认及海外域名经代理走海外 DoH）
+dns:
+  enable: true
+  prefer-h3: true
+  listen: 0.0.0.0:1053
+  ipv6: false
+  respect-rules: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "localhost.ptlogin2.qq.com"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "+.stun.*.*.*.*"
+    - "+.stun.*.*.*.*.*"
+    - "lens.l.google.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "time.*.gov"
+    - "time.*.edu.cn"
+    - "time.*.apple.com"
+    - "ntp.*.com"
+    - "+.pool.ntp.org"
+  # 仅用于解析 DoH 域名本身的引导 DNS（纯 IP）
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  # 节点服务器域名解析（直连国内 DoH，防止代理节点解析死循环）
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  # 命中直连规则时的 DNS（保证国内网站与 CDN 就近解析）
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  # 默认上游 DNS（走「🌐 DNS 出口」代理，使用纯 IP DoH 避免引导依赖，彻底防止海外域名 DNS 泄露与污染）
+  nameserver:
+    - https://8.8.8.8/dns-query#🌐 DNS 出口
+    - https://1.1.1.1/dns-query#🌐 DNS 出口
+  # 已知国内与私有规则集直接走国内 DoH
+  nameserver-policy:
+    "rule-set:private-domain,common-software,direct-domain,apple-direct":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+
+# 节点列表（由 Sub-Store 自动注入）
+proxies: []
+
+# 锚点 - 通用策略组参数 & 通用排除规则
+GroupBase: &GroupBase
+  interval: 300
+  timeout: 3000
+  url: https://www.gstatic.com/generate_204
+  lazy: true
+  max-failed-times: 3
+
+RegionUrlTest: &RegionUrlTest
+  <<: *GroupBase
+  type: url-test
+  tolerance: 100
+  hidden: true
+  include-all: true
+  exclude-filter: '(?i)(?:直连|DIRECT|导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z]))'
+  empty-fallback: DIRECT
+
+AllNodeExclude: &AllNodeExclude '(?i)(?:直连|DIRECT|导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联)'
+
+# 策略组（可见业务组在前、隐藏地区自动测速组在后）
+proxy-groups:
+  - <<: *GroupBase
+    hidden: false
+    name: 节点选择
+    type: select
+    proxies:
+      - 🇭🇰 香港
+      - 🇯🇵 日本
+      - 🇺🇸 美国
+      - 🇰🇷 韩国
+      - 🇨🇳 台湾
+      - 🇸🇬 新加坡
+      - 🇬🇧 英国
+      - 🇩🇪 德国
+      - 🇫🇷 法国
+      - 🇮🇳 印度
+      - 🇲🇴 澳门
+      - 🇲🇾 马来西亚
+      - 🇳🇱 荷兰
+      - 🇱🇹 立陶宛
+      - 其它地区
+      - 固定节点
+      - 全部节点
+      - DIRECT
+
+  - <<: *GroupBase
+    hidden: false
+    name: AI
+    type: select
+    proxies:
+      - 🇺🇸 美国
+      - 🇭🇰 香港
+      - 🇯🇵 日本
+      - 🇸🇬 新加坡
+      - 节点选择
+      - 固定节点
+      - DIRECT
+    icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/chatgpt.svg
+
+  - <<: *GroupBase
+    hidden: false
+    name: 海外流媒体
+    type: select
+    proxies:
+      - 节点选择
+      - 固定节点
+      - 全部节点
+      - DIRECT
+    icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/youtube.svg
+
+  - <<: *GroupBase
+    hidden: false
+    name: 电报消息
+    type: select
+    proxies:
+      - 节点选择
+      - DIRECT
+    icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/telegram.svg
+
+  - <<: *GroupBase
+    hidden: false
+    name: 苹果服务
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+    icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/apple.svg
+
+  - <<: *GroupBase
+    hidden: false
+    name: 广告过滤
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+      - 节点选择
+    icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/bug.svg
+
+  - <<: *GroupBase
+    hidden: false
+    name: 全局直连
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+    icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/link.svg
+
+  - <<: *GroupBase
+    hidden: false
+    name: 漏网之鱼
+    type: select
+    proxies:
+      - 节点选择
+      - DIRECT
+    icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/fish.svg
+
+  - <<: *GroupBase
+    hidden: false
+    name: 固定节点
+    type: select
+    include-all: true
+    exclude-filter: *AllNodeExclude
+    empty-fallback: DIRECT
+
+  # 地区自动测速组（隐藏，全部采用字母边界防止 Residential/印尼/新西兰 等误匹配）
+  - <<: *RegionUrlTest
+    name: 🇭🇰 香港
+    filter: '(?i)(?:香港|(?<![A-Za-z])HK(?![A-Za-z])|hong ?kong)'
+
+  - <<: *RegionUrlTest
+    name: 🇯🇵 日本
+    filter: '(?i)(?:日本|东京|大阪|(?<![A-Za-z])JP(?![A-Za-z])|japan)'
+
+  - <<: *RegionUrlTest
+    name: 🇺🇸 美国
+    filter: '(?i)(?:美国|(?<![A-Za-z])US(?![A-Za-z])|united ?states)'
+
+  - <<: *RegionUrlTest
+    name: 🇰🇷 韩国
+    filter: '(?i)(?:韩国|首尔|(?<![A-Za-z])KR(?![A-Za-z])|korea)'
+
+  - <<: *RegionUrlTest
+    name: 🇨🇳 台湾
+    filter: '(?i)(?:台湾|台北|(?<![A-Za-z])TW(?![A-Za-z])|taiwan)'
+
+  - <<: *RegionUrlTest
+    name: 🇸🇬 新加坡
+    filter: '(?i)(?:新加坡|狮城|(?<![A-Za-z])SG(?![A-Za-z])|singapore)'
+
+  - <<: *RegionUrlTest
+    name: 🇬🇧 英国
+    filter: '(?i)(?:英国|伦敦|(?<![A-Za-z])UK(?![A-Za-z])|united kingdom|great britain)'
+
+  - <<: *RegionUrlTest
+    name: 🇩🇪 德国
+    filter: '(?i)(?:德国|法兰克福|(?<![A-Za-z])DE(?![A-Za-z])|germany)'
+
+  - <<: *RegionUrlTest
+    name: 🇫🇷 法国
+    filter: '(?i)(?:法国|巴黎|(?<![A-Za-z])FR(?![A-Za-z])|france)'
+
+  - <<: *RegionUrlTest
+    name: 🇮🇳 印度
+    filter: '(?i)(?:印度(?!尼西亚)|(?<![A-Za-z])IN(?![A-Za-z])|india)'
+
+  - <<: *RegionUrlTest
+    name: 🇲🇴 澳门
+    filter: '(?i)(?:澳门|(?<![A-Za-z])MO(?![A-Za-z])|macau)'
+
+  - <<: *RegionUrlTest
+    name: 🇲🇾 马来西亚
+    filter: '(?i)(?:马来|(?<![A-Za-z])MY(?![A-Za-z])|malaysia)'
+
+  - <<: *RegionUrlTest
+    name: 🇳🇱 荷兰
+    filter: '(?i)(?:荷兰|(?<![A-Za-z])NL(?![A-Za-z])|netherlands)'
+
+  - <<: *RegionUrlTest
+    name: 🇱🇹 立陶宛
+    filter: '(?i)(?:立陶宛|(?<![A-Za-z])LT(?![A-Za-z])|lithuania)'
+
+  - <<: *RegionUrlTest
+    name: 其它地区
+    filter: '(?i)^(?!.*(?:香港|(?<![A-Za-z])HK(?![A-Za-z])|hong ?kong|日本|东京|大阪|(?<![A-Za-z])JP(?![A-Za-z])|japan|美国|(?<![A-Za-z])US(?![A-Za-z])|united ?states|韩国|首尔|(?<![A-Za-z])KR(?![A-Za-z])|korea|台湾|台北|(?<![A-Za-z])TW(?![A-Za-z])|taiwan|新加坡|狮城|(?<![A-Za-z])SG(?![A-Za-z])|singapore|英国|伦敦|(?<![A-Za-z])UK(?![A-Za-z])|united kingdom|great britain|德国|法兰克福|(?<![A-Za-z])DE(?![A-Za-z])|germany|法国|巴黎|(?<![A-Za-z])FR(?![A-Za-z])|france|印度(?!尼西亚)|(?<![A-Za-z])IN(?![A-Za-z])|india|澳门|(?<![A-Za-z])MO(?![A-Za-z])|macau|马来|(?<![A-Za-z])MY(?![A-Za-z])|malaysia|荷兰|(?<![A-Za-z])NL(?![A-Za-z])|netherlands|立陶宛|(?<![A-Za-z])LT(?![A-Za-z])|lithuania)).*'
+
+  - <<: *GroupBase
+    hidden: true
+    name: 全部节点
+    type: url-test
+    tolerance: 100
+    include-all: true
+    exclude-filter: *AllNodeExclude
+    empty-fallback: DIRECT
+
+  - <<: *GroupBase
+    hidden: true
+    name: 🌐 DNS 出口
+    type: url-test
+    tolerance: 100
+    include-all: true
+    exclude-filter: *AllNodeExclude
+    empty-fallback: DIRECT
+
+# 规则集（统一采用 fastly.jsdelivr.net 镜像，国内拉取更稳定）
+rule-providers:
+  direct-domain:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/direct-domain.yaml
+    path: ./ruleset/direct-domain.yaml
+  proxy-domain:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/proxy-domain.yaml
+    path: ./ruleset/proxy-domain.yaml
+  reject-domain:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/reject-domain.yaml
+    path: ./ruleset/reject-domain.yaml
+  private-domain:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/private-domain.yaml
+    path: ./ruleset/private-domain.yaml
+  apple-direct:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/apple-direct.yaml
+    path: ./ruleset/apple-direct.yaml
+  icloud-domain:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/icloud-domain.yaml
+    path: ./ruleset/icloud-domain.yaml
+  gfwlist-domain:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/gfwlist-domain.yaml
+    path: ./ruleset/gfwlist-domain.yaml
+  non-china-tld:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/non-china-tld.yaml
+    path: ./ruleset/non-china-tld.yaml
+  common-software:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/common-software.yaml
+    path: ./ruleset/common-software.yaml
+  telegram-ip:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/telegram-ip.yaml
+    path: ./ruleset/telegram-ip.yaml
+  lan-reserved-ip:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/lan-reserved-ip.yaml
+    path: ./ruleset/lan-reserved-ip.yaml
+  china-ip:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/china-ip.yaml
+    path: ./ruleset/china-ip.yaml
+  ai-domain:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/ai-domain.yaml
+    path: ./ruleset/ai-domain.yaml
+  netflix:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: classical
+    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Netflix/Netflix.yaml
+    path: ./ruleset/netflix.yaml
+  disney:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: classical
+    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Disney/Disney.yaml
+    path: ./ruleset/disney.yaml
+  tiktok:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: classical
+    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/TikTok/TikTok.yaml
+    path: ./ruleset/tiktok.yaml
+  global-media:
+    type: http
+    format: yaml
+    interval: 86400
+    behavior: classical
+    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/GlobalMedia/GlobalMedia.yaml
+    path: ./ruleset/global-media.yaml
+
+rules:
+  # 如订阅源要求大陆 IP 拉取，可在此添加直连规则：
+  # - DOMAIN,sub.example.com,DIRECT
+
+  # 局域网直连
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - IP-CIDR,192.168.1.0/24,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+
+  # Google / Play 专用规则
+  - DOMAIN-SUFFIX,googleapis.cn,节点选择
+  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,节点选择
+  - DOMAIN-SUFFIX,gvt1.com,节点选择
+  - DOMAIN-SUFFIX,gvt2.com,节点选择
+  - DOMAIN-SUFFIX,gvt3.com,节点选择
+  - DOMAIN-SUFFIX,android.clients.google.com,节点选择
+  - DOMAIN-SUFFIX,c.android.clients.google.com,节点选择
+  - DOMAIN-SUFFIX,dl.google.com,节点选择
+  - DOMAIN-SUFFIX,play.google.com,节点选择
+  - DOMAIN-SUFFIX,play.googleapis.com,节点选择
+  - DOMAIN-SUFFIX,play-fe.googleapis.com,节点选择
+  - DOMAIN-SUFFIX,ggpht.com,节点选择
+  - DOMAIN-SUFFIX,recaptcha.net,节点选择
+  - DOMAIN-SUFFIX,recaptcha-cn.net,节点选择
+  - DOMAIN-SUFFIX,gstatic.com,节点选择
+  - DOMAIN-SUFFIX,gvt1-cn.com,全局直连
+  - DOMAIN-KEYWORD,mtalk.google.com,节点选择
+
+  # 规则集分流
+  - RULE-SET,reject-domain,广告过滤
+  - RULE-SET,icloud-domain,苹果服务
+  - RULE-SET,apple-direct,苹果服务
+  - RULE-SET,ai-domain,AI
+  - RULE-SET,netflix,海外流媒体
+  - RULE-SET,disney,海外流媒体
+  - RULE-SET,tiktok,海外流媒体
+  - RULE-SET,global-media,海外流媒体
+  - RULE-SET,telegram-ip,电报消息,no-resolve
+  - RULE-SET,common-software,全局直连
+  - RULE-SET,private-domain,全局直连
+  - RULE-SET,direct-domain,全局直连
+  - RULE-SET,lan-reserved-ip,全局直连,no-resolve
+  - RULE-SET,proxy-domain,节点选择
+  - RULE-SET,gfwlist-domain,节点选择
+  # 说明：白名单模式下不建议在 GEOIP,CN 前启用 non-china-tld，以免误伤使用非 .cn 后缀的国内服务
+  # - RULE-SET,non-china-tld,节点选择
+  # 中国大陆 IP 兜底直连（不加 no-resolve，确保未收录国内域名也能通过 DNS 解析命中大陆 IP 直连）
+  - RULE-SET,china-ip,全局直连
+  - GEOIP,LAN,全局直连,no-resolve
+  - GEOIP,CN,全局直连
+  - MATCH,漏网之鱼
