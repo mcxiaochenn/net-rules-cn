@@ -74,22 +74,54 @@ listeners:
     users: []
     proxy: DIRECT
 
+# DNS 配置（防 DNS 泄露方案：国内直连走国内 DoH，默认及海外域名经代理走海外 DoH）
 dns:
   enable: true
   prefer-h3: true
   listen: 0.0.0.0:1053
   ipv6: false
+  respect-rules: true
   enhanced-mode: fake-ip
-  fake-ip-range: 28.0.0.1/8
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
   fake-ip-filter:
-    - "*"
-    - +.lan
+    - "*.lan"
+    - "*.local"
+    - "localhost.ptlogin2.qq.com"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "+.stun.*.*.*.*"
+    - "+.stun.*.*.*.*.*"
+    - "lens.l.google.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "time.*.gov"
+    - "time.*.edu.cn"
+    - "time.*.apple.com"
+    - "ntp.*.com"
+    - "+.pool.ntp.org"
+  # 仅用于解析 DoH 域名本身的引导 DNS（纯 IP）
   default-nameserver:
     - 223.5.5.5
-    - 223.6.6.6
-  nameserver:
+    - 119.29.29.29
+  # 节点服务器域名解析（直连国内 DoH，防止代理节点解析死循环）
+  proxy-server-nameserver:
     - https://223.5.5.5/dns-query
-    - https://223.6.6.6/dns-query
+    - https://doh.pub/dns-query
+  # 命中直连规则时的 DNS（保证国内网站与 CDN 就近解析）
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  # 默认上游 DNS（走「🌐 DNS 出口」代理，使用纯 IP DoH 避免引导依赖，彻底防止海外域名 DNS 泄露与污染）
+  nameserver:
+    - https://8.8.8.8/dns-query#🌐 DNS 出口
+    - https://1.1.1.1/dns-query#🌐 DNS 出口
+  # 已知国内与私有规则集直接走国内 DoH
+  nameserver-policy:
+    "rule-set:private-domain,common-software,direct-domain,apple-direct":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
 
 # 锚点 - 节点订阅参数 [每小时更新一次订阅，每 300 秒健康检查]
 NodeParam: &NodeParam
@@ -100,20 +132,40 @@ NodeParam: &NodeParam
     url: 'https://www.gstatic.com/generate_204'
     interval: 300
 
-# 节点订阅（已脱敏：请替换为你自己的机场订阅链接）
+# ==============================================================================
+# 节点订阅配置（请务必按以下说明替换为你自己的订阅链接）
+# ==============================================================================
+# 1. 仅使用 1 个订阅时：修改下方「机场名称1」，删除或注释掉「机场名称2」即可。
+# 2. 使用 2 个及以上订阅时：按相同格式继续复制整块配置。
+# 3. ⚠️ 重要防踩坑提示：每新增一个订阅，务必同时修改以下 4 处，确保互不重复：
+#      - 订阅键名（如：机场名称1 / 机场名称2 / 机场名称3）
+#      - url（你的真实机场订阅链接）
+#      - path（本地缓存释放路径，必须与订阅键名一一对应且互不重名！
+#              若多个订阅共用同一个 path 文件名，后拉取的订阅会覆盖前者导致节点丢失或错乱）
+#      - additional-prefix（节点名称前缀，用于区分不同机场的同名节点）
+# ==============================================================================
 proxy-providers:
-  订阅A:
-    url: 'https://example.com/your-subscription-url-1'
+  机场名称1:
+    url: 'https://这里填入你的机场订阅链接1'
     <<: *NodeParam
-    path: './proxy_providers/sub_a.yaml'
+    path: './proxy_providers/机场名称1.yaml'
     override:
-      additional-prefix: "[订阅A] "
-  订阅B:
-    url: 'https://example.com/your-subscription-url-2'
+      additional-prefix: "[机场名称1] "
+
+  机场名称2:
+    url: 'https://这里填入你的机场订阅链接2'
     <<: *NodeParam
-    path: './proxy_providers/sub_b.yaml'
+    path: './proxy_providers/机场名称2.yaml'
     override:
-      additional-prefix: "[订阅B] "
+      additional-prefix: "[机场名称2] "
+
+  # 如需添加第 3 个及以上订阅，取消下面注释并同步修改名称、url、path 与前缀（切勿与上方重名）：
+  # 机场名称3:
+  #   url: 'https://这里填入你的机场订阅链接3'
+  #   <<: *NodeParam
+  #   path: './proxy_providers/机场名称3.yaml'
+  #   override:
+  #     additional-prefix: "[机场名称3] "
 
 # 锚点 - 通用策略组参数 & 通用排除规则
 GroupBase: &GroupBase
