@@ -1,0 +1,107 @@
+# 覆写脚本每日自动发布（Override Daily Release）
+# 每天北京时间 8:00（UTC 0:00）或推送 scripts/mihomo-cn-override.js 到 main 时自动构建并发布每日版
+# 版本格式：override-vYYYY.MM.DD.NB（Shanghai 时区，NB 每日重置）
+
+name: Override Daily Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/mihomo-cn-override.js'
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: override-daily-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event_name != 'push' ||
+      (github.actor != 'github-actions[bot]' &&
+      !startsWith(github.event.head_commit.message, 'chore: bump override version') &&
+      !startsWith(github.event.head_commit.message, 'chore: update build/'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Calculate version
+        id: version
+        run: |
+          DATE=$(TZ=Asia/Shanghai date +"%Y.%m.%d")
+          echo "date=$DATE" >> $GITHUB_OUTPUT
+
+          EXISTING=$(git tag -l "override-v${DATE}.*" | wc -l | tr -d '[:space:]')
+          EXISTING=${EXISTING:-0}
+
+          NB=$(printf "%02d" $((EXISTING + 1)))
+          VERSION="v${DATE}.${NB}"
+          TAG="override-${VERSION}"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION (Tag: $TAG)"
+
+      - name: Update version in script
+        run: |
+          sed -i "s|// 版本：.*|// 版本：${{ steps.version.outputs.version }}|" scripts/mihomo-cn-override.js
+
+      - name: Verify script syntax
+        run: node --check scripts/mihomo-cn-override.js
+
+      - name: Commit version change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add scripts/mihomo-cn-override.js
+          git diff --cached --quiet || git commit -m "chore: bump override version to ${{ steps.version.outputs.version }}"
+          git push
+
+      - name: Get changelog
+        id: changelog
+        run: |
+          PREV_TAG=$(git tag -l "override-v*" --sort=-version:refname | head -n 1)
+          if [ -z "$PREV_TAG" ]; then
+            echo "changelog=Initial override script release" >> $GITHUB_OUTPUT
+          else
+            LOG=$(git log "${PREV_TAG}..HEAD" --oneline --no-merges -- scripts/mihomo-cn-override.js | head -20)
+            if [ -z "$LOG" ]; then
+              LOG="- Daily sync"
+            fi
+            echo "changelog<<EOF" >> $GITHUB_OUTPUT
+            echo "$LOG" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create release
+        run: |
+          cp scripts/mihomo-cn-override.js ./mihomo-cn-override.js
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "Override Script ${{ steps.version.outputs.version }}" \
+            --notes "## Override Daily Build ${{ steps.version.outputs.version }}
+
+          ${{ steps.changelog.outputs.changelog }}
+
+          ---
+          > 这是覆写脚本每日自动构建版本。" \
+            --prerelease \
+            mihomo-cn-override.js
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update build/daily for CDN
+        run: |
+          mkdir -p build/daily
+          cp scripts/mihomo-cn-override.js build/daily/mihomo-cn-override-daily.js
+          git add build/daily/
+          git diff --cached --quiet || git commit -m "chore: update build/daily to ${{ steps.version.outputs.version }}"
+          git push

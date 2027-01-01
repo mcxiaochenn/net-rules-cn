@@ -1,0 +1,150 @@
+# Loon 示例配置（已脱敏）
+# 维护者：ChenDusk — https://blog.mcxiaochen.top
+# 规则来源：https://github.com/mcxiaochenn/net-rules-cn
+# 使用说明：
+#   1. 在 [Remote Proxy] 中填入你自己的机场订阅链接
+#   2. 如需开启 MitM，请在 Loon 客户端内自行生成本地 CA 证书
+
+[General]
+ip-mode = v4-only
+skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlytics.com
+bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
+dns-server = system,223.5.5.5,119.29.29.29,1.1.1.1,8.8.8.8
+allow-wifi-access = false
+wifi-access-http-port = 7222
+wifi-access-socks5-port = 7221
+proxy-test-url = https://www.gstatic.com/generate_204
+internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
+test-timeout = 3
+interface-mode = auto
+geoip-url = https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/Country.mmdb
+ipasn-url = https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/GeoLite2-ASN.mmdb
+
+disable-stun = true
+disconnect-on-policy-change = false
+dns-reject-mode = LoopbackIP
+doh-server = https://dns.alidns.com/dns-query,https://doh.pub/dns-query
+domain-reject-mode = DNS
+ipv6-vif = off
+sni-sniffing = true
+udp-fallback-mode = REJECT
+
+[Proxy]
+
+[Remote Proxy]
+# 请替换为你的真实订阅链接并将 enabled 改为 true
+订阅A = https://example.com/your-subscription-url-1,udp=default,block-quic=default,fast-open=default,vmess-aead=default,skip-cert-verify=default,enabled=false,flexible-sni=false
+订阅B = https://example.com/your-subscription-url-2,udp=default,block-quic=default,fast-open=default,vmess-aead=default,skip-cert-verify=default,enabled=false,flexible-sni=false
+
+[Proxy Chain]
+
+[Proxy Group]
+节点选择 = select,🇭🇰 香港,🇯🇵 日本,🇺🇸 美国,🇰🇷 韩国,🇨🇳 台湾,🇸🇬 新加坡,🇬🇧 英国,🇩🇪 德国,🇫🇷 法国,🇮🇳 印度,🇲🇴 澳门,🇲🇾 马来西亚,🇳🇱 荷兰,🇱🇹 立陶宛,其它地区,固定节点,全部节点,DIRECT,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Global.png
+AI = select,🇺🇸 美国,🇭🇰 香港,🇯🇵 日本,🇸🇬 新加坡,节点选择,固定节点,DIRECT,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/OpenAI.png
+海外流媒体 = select,节点选择,固定节点,全部节点,DIRECT,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Streaming.png
+电报消息 = select,节点选择,DIRECT,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Telegram.png
+苹果服务 = select,DIRECT,节点选择,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Apple.png
+广告过滤 = select,REJECT,DIRECT,节点选择,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Adblock.png
+全局直连 = select,DIRECT,节点选择,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/CN.png
+漏网之鱼 = select,节点选择,DIRECT,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Final.png
+固定节点 = select,全部节点筛选,DIRECT,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Static.png
+全部节点 = url-test,全部节点筛选,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Urltest.png
+其它地区 = url-test,其它地区节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Global.png
+🇱🇹 立陶宛 = url-test,立陶宛节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/Global.png
+🇳🇱 荷兰 = url-test,荷兰节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/NL.png
+🇲🇾 马来西亚 = url-test,马来西亚节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/MY.png
+🇲🇴 澳门 = url-test,澳门节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/MO.png
+🇮🇳 印度 = url-test,印度节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/IN.png
+🇫🇷 法国 = url-test,法国节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/FR.png
+🇩🇪 德国 = url-test,德国节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/DE.png
+🇬🇧 英国 = url-test,英国节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/UK.png
+🇸🇬 新加坡 = url-test,新加坡节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/SG.png
+🇨🇳 台湾 = url-test,台湾节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/TW.png
+🇰🇷 韩国 = url-test,韩国节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/KR.png
+🇺🇸 美国 = url-test,美国节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/US.png
+🇯🇵 日本 = url-test,日本节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/JP.png
+🇭🇰 香港 = url-test,香港节点,url = https://www.gstatic.com/generate_204,interval = 300,tolerance = 100,img-url = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/HK.png
+
+[Remote Filter]
+全部节点筛选 = NameRegex, FilterKey = "(?i)^(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT)).*"
+其它地区节点 = NameRegex, FilterKey = "(?i)^(?!.*(?:香港|(?<![A-Za-z])HK(?![A-Za-z])|hong ?kong|日本|东京|大阪|(?<![A-Za-z])JP(?![A-Za-z])|japan|美国|(?<![A-Za-z])US(?![A-Za-z])|united ?states|韩国|首尔|(?<![A-Za-z])KR(?![A-Za-z])|korea|台湾|台北|(?<![A-Za-z])TW(?![A-Za-z])|taiwan|新加坡|狮城|(?<![A-Za-z])SG(?![A-Za-z])|singapore|英国|伦敦|(?<![A-Za-z])UK(?![A-Za-z])|united kingdom|great britain|德国|法兰克福|(?<![A-Za-z])DE(?![A-Za-z])|germany|法国|巴黎|(?<![A-Za-z])FR(?![A-Za-z])|france|印度(?!尼西亚)|(?<![A-Za-z])IN(?![A-Za-z])|india|澳门|(?<![A-Za-z])MO(?![A-Za-z])|macau|马来|(?<![A-Za-z])MY(?![A-Za-z])|malaysia|荷兰|(?<![A-Za-z])NL(?![A-Za-z])|netherlands|立陶宛|(?<![A-Za-z])LT(?![A-Za-z])|lithuania|导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z]))).*"
+立陶宛节点 = NameRegex, FilterKey = "(?i)(?=.*(?:立陶宛|(?<![A-Za-z])LT(?![A-Za-z])|lithuania))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+荷兰节点 = NameRegex, FilterKey = "(?i)(?=.*(?:荷兰|(?<![A-Za-z])NL(?![A-Za-z])|netherlands))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+马来西亚节点 = NameRegex, FilterKey = "(?i)(?=.*(?:马来|(?<![A-Za-z])MY(?![A-Za-z])|malaysia))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+澳门节点 = NameRegex, FilterKey = "(?i)(?=.*(?:澳门|(?<![A-Za-z])MO(?![A-Za-z])|macau))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+印度节点 = NameRegex, FilterKey = "(?i)(?=.*(?:印度(?!尼西亚)|(?<![A-Za-z])IN(?![A-Za-z])|india))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+法国节点 = NameRegex, FilterKey = "(?i)(?=.*(?:法国|巴黎|(?<![A-Za-z])FR(?![A-Za-z])|france))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+德国节点 = NameRegex, FilterKey = "(?i)(?=.*(?:德国|法兰克福|(?<![A-Za-z])DE(?![A-Za-z])|germany))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+英国节点 = NameRegex, FilterKey = "(?i)(?=.*(?:英国|伦敦|(?<![A-Za-z])UK(?![A-Za-z])|united kingdom|great britain))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+新加坡节点 = NameRegex, FilterKey = "(?i)(?=.*(?:新加坡|狮城|(?<![A-Za-z])SG(?![A-Za-z])|singapore))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+台湾节点 = NameRegex, FilterKey = "(?i)(?=.*(?:台湾|台北|(?<![A-Za-z])TW(?![A-Za-z])|taiwan))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+韩国节点 = NameRegex, FilterKey = "(?i)(?=.*(?:韩国|首尔|(?<![A-Za-z])KR(?![A-Za-z])|korea))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+美国节点 = NameRegex, FilterKey = "(?i)(?=.*(?:美国|(?<![A-Za-z])US(?![A-Za-z])|united ?states))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+日本节点 = NameRegex, FilterKey = "(?i)(?=.*(?:日本|东京|大阪|(?<![A-Za-z])JP(?![A-Za-z])|japan))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+香港节点 = NameRegex, FilterKey = "(?i)(?=.*(?:香港|(?<![A-Za-z])HK(?![A-Za-z])|hong ?kong))(?!.*(?:导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|直连|DIRECT|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z])))"
+
+[Rule]
+# 如订阅源要求大陆 IP 拉取，可在此添加直连规则：
+# DOMAIN,sub.example.com,DIRECT
+DOMAIN-SUFFIX,local,DIRECT
+DOMAIN-SUFFIX,lan,DIRECT
+IP-CIDR,192.168.1.0/24,DIRECT,no-resolve
+IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+DOMAIN-SUFFIX,googleapis.cn,节点选择
+DOMAIN-SUFFIX,xn--ngstr-lra8j.com,节点选择
+DOMAIN-SUFFIX,gvt1.com,节点选择
+DOMAIN-SUFFIX,gvt2.com,节点选择
+DOMAIN-SUFFIX,gvt3.com,节点选择
+DOMAIN-SUFFIX,android.clients.google.com,节点选择
+DOMAIN-SUFFIX,c.android.clients.google.com,节点选择
+DOMAIN-SUFFIX,dl.google.com,节点选择
+DOMAIN-SUFFIX,play.google.com,节点选择
+DOMAIN-SUFFIX,play.googleapis.com,节点选择
+DOMAIN-SUFFIX,play-fe.googleapis.com,节点选择
+DOMAIN-SUFFIX,ggpht.com,节点选择
+DOMAIN-SUFFIX,recaptcha.net,节点选择
+DOMAIN-SUFFIX,recaptcha-cn.net,节点选择
+DOMAIN-SUFFIX,gstatic.com,节点选择
+DOMAIN-SUFFIX,gvt1-cn.com,全局直连
+DOMAIN-KEYWORD,mtalk.google.com,节点选择
+
+GEOIP,CN,全局直连
+FINAL,漏网之鱼
+
+[Remote Rule]
+https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Loon/Disney/Disney.list, policy=海外流媒体, tag=Disney+, enabled=true
+https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Loon/Netflix/Netflix.list, policy=海外流媒体, tag=Netflix, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/reject-domain.lsr, policy=广告过滤, tag=Reject Domain, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/icloud-domain.lsr, policy=苹果服务, tag=iCloud Domain, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/apple-direct.lsr, policy=苹果服务, tag=Apple Direct, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/ai-domain.lsr, policy=AI, tag=AI Domain, enabled=true
+https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Loon/GlobalMedia/GlobalMedia.list, policy=海外流媒体, tag=GlobalMedia, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/tiktok.lsr, policy=海外流媒体, tag=TikTok, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/telegram.lsr, policy=电报消息, tag=Telegram, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/telegram-ip.lsr, policy=电报消息, tag=Telegram IP, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/common-software.lsr, policy=全局直连, tag=Common Software, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/private-domain.lsr, policy=全局直连, tag=Private Domain, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/direct-domain.lsr, policy=全局直连, tag=Direct Domain, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/lan-reserved-ip.lsr, policy=全局直连, tag=LAN Reserved IP, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/proxy-domain.lsr, policy=节点选择, tag=Proxy Domain, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/gfwlist-domain.lsr, policy=节点选择, tag=GFWList, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/non-china-tld.lsr, policy=节点选择, tag=Non-China TLD, enabled=false
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/lan.lsr, policy=全局直连, tag=LAN, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/china-ip.lsr, policy=全局直连, tag=China IP, enabled=true
+https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/loon/cn-region.lsr, policy=全局直连, tag=CN REGION, enabled=true
+
+[Rewrite]
+
+[Script]
+
+[Mitm]
+# 已脱敏：请在 Loon 客户端内自动生成属于你自己的 CA 证书与密码
+skip-server-cert-verify = false
+
+[Plugin]
+https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx, policy=节点选择, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, enabled=true

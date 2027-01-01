@@ -1,0 +1,15 @@
+# Build output
+/builder
+/builder.exe
+/builder.exe~
+
+# Generated rule files
+rules/
+
+# GeoIP downloaded data
+geoip/
+
+# OS files
+.DS_Store
+Thumbs.db
+记录.md
