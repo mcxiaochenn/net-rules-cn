@@ -2,7 +2,7 @@
 # 维护者：ChenDusk — https://blog.mcxiaochen.top
 # 规则来源：https://github.com/mcxiaochenn/net-rules-cn
 # 使用说明：
-#   1. 在 [Remote Proxy] 中填入你自己的机场订阅链接
+#   1. 通过 Loon「从 URL 下载」导入后，直接在 Loon 客户端界面添加你的节点订阅即可
 #   2. 如需开启 MitM，请在 Loon 客户端内自行生成本地 CA 证书
 
 [General]
@@ -32,17 +32,6 @@ udp-fallback-mode = REJECT
 [Proxy]
 
 [Remote Proxy]
-# ==============================================================================
-# 节点订阅配置（请按以下说明替换为你自己的订阅链接，或在导入后直接于 Loon 客户端添加）
-# ==============================================================================
-# 1. 将等号左侧的「机场名称1」改为你自定义的名称，将 URL 替换为你的真实订阅链接。
-# 2. 将行尾的 enabled=false 改为 enabled=true 即可生效；不用的示例行可直接删除或保持 false。
-# 3. ⚠️ 添加多个订阅时，每行等号左侧的订阅名称必须互不相同，避免配置覆盖冲突。
-# ==============================================================================
-机场名称1 = https://这里填入你的机场订阅链接1,udp=default,block-quic=default,fast-open=default,vmess-aead=default,skip-cert-verify=default,enabled=false,flexible-sni=false
-机场名称2 = https://这里填入你的机场订阅链接2,udp=default,block-quic=default,fast-open=default,vmess-aead=default,skip-cert-verify=default,enabled=false,flexible-sni=false
-# 如需添加第 3 个及以上订阅，取消下面注释并修改名称与订阅链接（切勿与上方重名）：
-# 机场名称3 = https://这里填入你的机场订阅链接3,udp=default,block-quic=default,fast-open=default,vmess-aead=default,skip-cert-verify=default,enabled=false,flexible-sni=false
 
 [Proxy Chain]
 
