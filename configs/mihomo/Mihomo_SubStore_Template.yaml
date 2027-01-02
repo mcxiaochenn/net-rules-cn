@@ -18,15 +18,13 @@ geo-auto-update: true
 geo-update-interval: 24
 tcp-concurrent: true
 find-process-mode: strict
-global-client-fingerprint: chrome
 
 allow-lan: true
 mode: rule
 log-level: info
 ipv6: true
-udp: true
 
-external-controller: 0.0.0.0:9090
+external-controller: 127.0.0.1:9090
 # external-ui: ui
 # external-ui-url: 'https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip'
 
@@ -77,7 +75,7 @@ listeners:
 # DNS 配置（防 DNS 泄露方案：国内直连走国内 DoH，默认及海外域名经代理走海外 DoH）
 dns:
   enable: true
-  prefer-h3: true
+  prefer-h3: false
   listen: 0.0.0.0:1053
   ipv6: false
   respect-rules: true
@@ -105,50 +103,30 @@ dns:
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
-  # 节点服务器域名解析（直连国内 DoH，防止代理节点解析死循环）
+  # 节点服务器域名解析（直连国内纯 IP DoH，跳过规则匹配与引导依赖，防止代理节点解析死循环）
   proxy-server-nameserver:
-    - https://223.5.5.5/dns-query
-    - https://doh.pub/dns-query
-  # 命中直连规则时的 DNS（保证国内网站与 CDN 就近解析）
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
+  # 命中直连规则时的 DNS（直连国内纯 IP DoH，保证国内网站与 CDN 就近解析）
   direct-nameserver:
-    - https://223.5.5.5/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
   # 默认上游 DNS（走「🌐 DNS 出口」代理，使用纯 IP DoH 避免引导依赖，彻底防止海外域名 DNS 泄露与污染）
   nameserver:
     - https://8.8.8.8/dns-query#🌐 DNS 出口
     - https://1.1.1.1/dns-query#🌐 DNS 出口
-  # 已知国内与私有规则集直接走国内 DoH
+  # 已知国内与私有规则集直接走国内纯 IP DoH
   nameserver-policy:
     "rule-set:private-domain,common-software,direct-domain,apple-direct":
-      - https://223.5.5.5/dns-query
-      - https://doh.pub/dns-query
+      - https://223.5.5.5/dns-query#DIRECT
+      - https://1.12.12.12/dns-query#DIRECT
 
 # 节点列表（由 Sub-Store 自动注入）
 proxies: []
 
-# 锚点 - 通用策略组参数 & 通用排除规则
-GroupBase: &GroupBase
-  interval: 300
-  timeout: 3000
-  url: https://www.gstatic.com/generate_204
-  lazy: true
-  max-failed-times: 3
-
-RegionUrlTest: &RegionUrlTest
-  <<: *GroupBase
-  type: url-test
-  tolerance: 100
-  hidden: true
-  include-all: true
-  exclude-filter: '(?i)(?:直连|DIRECT|导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z]))'
-  empty-fallback: DIRECT
-
-AllNodeExclude: &AllNodeExclude '(?i)(?:直连|DIRECT|导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联)'
-
-# 策略组（可见业务组在前、隐藏地区自动测速组在后）
+# 策略组（可见业务组在前、隐藏地区自动测速组在后；锚点内联在首个使用处，避免产生顶层 unknown key）
 proxy-groups:
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: 节点选择
     type: select
     proxies:
@@ -171,8 +149,7 @@ proxy-groups:
       - 全部节点
       - DIRECT
 
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: AI
     type: select
     proxies:
@@ -185,8 +162,7 @@ proxy-groups:
       - DIRECT
     icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/chatgpt.svg
 
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: 海外流媒体
     type: select
     proxies:
@@ -196,8 +172,7 @@ proxy-groups:
       - DIRECT
     icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/youtube.svg
 
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: 电报消息
     type: select
     proxies:
@@ -205,8 +180,7 @@ proxy-groups:
       - DIRECT
     icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/telegram.svg
 
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: 苹果服务
     type: select
     proxies:
@@ -214,8 +188,7 @@ proxy-groups:
       - 节点选择
     icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/apple.svg
 
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: 广告过滤
     type: select
     proxies:
@@ -224,8 +197,7 @@ proxy-groups:
       - 节点选择
     icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/bug.svg
 
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: 全局直连
     type: select
     proxies:
@@ -233,8 +205,7 @@ proxy-groups:
       - 节点选择
     icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/link.svg
 
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: 漏网之鱼
     type: select
     proxies:
@@ -242,17 +213,27 @@ proxy-groups:
       - DIRECT
     icon: https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/fish.svg
 
-  - <<: *GroupBase
-    hidden: false
+  - hidden: false
     name: 固定节点
     type: select
     include-all: true
-    exclude-filter: *AllNodeExclude
+    exclude-filter: '(?i)(?:直连|DIRECT|导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联)'
     empty-fallback: DIRECT
 
   # 地区自动测速组（隐藏，全部采用字母边界防止 Residential/印尼/新西兰 等误匹配）
-  - <<: *RegionUrlTest
+  - &RegionUrlTest
     name: 🇭🇰 香港
+    type: url-test
+    interval: 300
+    timeout: 3000
+    url: https://www.gstatic.com/generate_204
+    lazy: true
+    max-failed-times: 3
+    tolerance: 100
+    hidden: true
+    include-all: true
+    exclude-filter: &RegionExclude '(?i)(?:直连|DIRECT|导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联|回国|校园|游戏|🎮|(?<![A-Za-z])GAME(?![A-Za-z]))'
+    empty-fallback: DIRECT
     filter: '(?i)(?:香港|(?<![A-Za-z])HK(?![A-Za-z])|hong ?kong)'
 
   - <<: *RegionUrlTest
@@ -311,23 +292,22 @@ proxy-groups:
     name: 其它地区
     filter: '(?i)^(?!.*(?:香港|(?<![A-Za-z])HK(?![A-Za-z])|hong ?kong|日本|东京|大阪|(?<![A-Za-z])JP(?![A-Za-z])|japan|美国|(?<![A-Za-z])US(?![A-Za-z])|united ?states|韩国|首尔|(?<![A-Za-z])KR(?![A-Za-z])|korea|台湾|台北|(?<![A-Za-z])TW(?![A-Za-z])|taiwan|新加坡|狮城|(?<![A-Za-z])SG(?![A-Za-z])|singapore|英国|伦敦|(?<![A-Za-z])UK(?![A-Za-z])|united kingdom|great britain|德国|法兰克福|(?<![A-Za-z])DE(?![A-Za-z])|germany|法国|巴黎|(?<![A-Za-z])FR(?![A-Za-z])|france|印度(?!尼西亚)|(?<![A-Za-z])IN(?![A-Za-z])|india|澳门|(?<![A-Za-z])MO(?![A-Za-z])|macau|马来|(?<![A-Za-z])MY(?![A-Za-z])|malaysia|荷兰|(?<![A-Za-z])NL(?![A-Za-z])|netherlands|立陶宛|(?<![A-Za-z])LT(?![A-Za-z])|lithuania)).*'
 
-  - <<: *GroupBase
-    hidden: true
+  - &AllNodeUrlTest
     name: 全部节点
     type: url-test
+    interval: 300
+    timeout: 3000
+    url: https://www.gstatic.com/generate_204
+    lazy: true
+    max-failed-times: 3
     tolerance: 100
+    hidden: true
     include-all: true
-    exclude-filter: *AllNodeExclude
+    exclude-filter: *RegionExclude
     empty-fallback: DIRECT
 
-  - <<: *GroupBase
-    hidden: true
+  - <<: *AllNodeUrlTest
     name: 🌐 DNS 出口
-    type: url-test
-    tolerance: 100
-    include-all: true
-    exclude-filter: *AllNodeExclude
-    empty-fallback: DIRECT
 
 # 规则集（统一采用 fastly.jsdelivr.net 镜像，国内拉取更稳定）
 rule-providers:
@@ -380,13 +360,14 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/gfwlist-domain.yaml
     path: ./ruleset/gfwlist-domain.yaml
-  non-china-tld:
-    type: http
-    format: yaml
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/non-china-tld.yaml
-    path: ./ruleset/non-china-tld.yaml
+  # 白名单模式下已停用，避免客户端每日无效拉取（黑名单模式按需取消注释）
+  # non-china-tld:
+  #   type: http
+  #   format: yaml
+  #   interval: 86400
+  #   behavior: domain
+  #   url: https://fastly.jsdelivr.net/gh/mcxiaochenn/net-rules-cn@rules/non-china-tld.yaml
+  #   path: ./ruleset/non-china-tld.yaml
   common-software:
     type: http
     format: yaml
@@ -458,7 +439,6 @@ rules:
   # 局域网直连
   - DOMAIN-SUFFIX,local,DIRECT
   - DOMAIN-SUFFIX,lan,DIRECT
-  - IP-CIDR,192.168.1.0/24,DIRECT,no-resolve
   - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
   - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
   - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
@@ -471,7 +451,6 @@ rules:
   - DOMAIN-SUFFIX,gvt2.com,节点选择
   - DOMAIN-SUFFIX,gvt3.com,节点选择
   - DOMAIN-SUFFIX,android.clients.google.com,节点选择
-  - DOMAIN-SUFFIX,c.android.clients.google.com,节点选择
   - DOMAIN-SUFFIX,dl.google.com,节点选择
   - DOMAIN-SUFFIX,play.google.com,节点选择
   - DOMAIN-SUFFIX,play.googleapis.com,节点选择

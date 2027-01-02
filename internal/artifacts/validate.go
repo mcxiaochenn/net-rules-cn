@@ -5,7 +5,6 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -33,17 +32,13 @@ func Validate(cfg *config.Config, rulesDir, geoDir string) error {
 		if len(parsed.Payload) == 0 {
 			return fmt.Errorf("Clash 文件 %s 为空", rule.Filename)
 		}
-		// 原 Clash GFWList 解析把协议头写为 .http: / .https:，YAML 会解释成映射。
-		// 仅兼容这两个历史条目；不改变旧文件字节，Loon 路径已显式排除。
 		for _, node := range parsed.Payload {
-			if node.Kind == yaml.ScalarNode {
-				continue
+			if node.Kind != yaml.ScalarNode || node.Tag != "!!str" {
+				return fmt.Errorf("%s 包含非字符串规则", rule.Filename)
 			}
-			if rule.Filename == "gfwlist-domain.yaml" && node.Kind == yaml.MappingNode && len(node.Content) == 2 && (node.Content[0].Value == ".http" || node.Content[0].Value == ".https") && node.Content[1].Tag == "!!null" {
-				log.Printf("兼容保留 %s 的历史协议伪域名 %s，Loon 已排除", rule.Filename, node.Content[0].Value)
-				continue
+			if rule.Behavior == "domain" && strings.Contains(node.Value, ":") {
+				return fmt.Errorf("%s 包含非域名规则: %q", rule.Filename, node.Value)
 			}
-			return fmt.Errorf("%s 包含非字符串规则", rule.Filename)
 		}
 		expected[strings.TrimSuffix(rule.Filename, filepath.Ext(rule.Filename))+".lsr"] = true
 		// classical 文本规则集与 YAML 规则集成对发布，任何一侧缺失都说明产物不完整。

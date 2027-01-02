@@ -45,5 +45,13 @@ func TestAllClashOutputsRemainByteIdentical(t *testing.T) {
 		if !bytes.Equal(oldBytes, newBytes) {
 			t.Fatalf("Clash 文件内容变化: %s", rule.Filename)
 		}
+		if rule.Behavior == "domain" {
+			if !bytes.Contains(newBytes, []byte("  - '+.z.test'\n")) {
+				t.Fatalf("域名规则未使用 '+.' 前缀: %s\n%s", rule.Filename, newBytes)
+			}
+			if bytes.Contains(newBytes, []byte("  - .z.test\n")) {
+				t.Fatalf("域名规则仍包含旧 '.' 前缀: %s\n%s", rule.Filename, newBytes)
+			}
+		}
 	}
 }

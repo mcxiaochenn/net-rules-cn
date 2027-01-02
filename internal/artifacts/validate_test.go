@@ -15,7 +15,7 @@ func TestPublishGate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cases := []string{"valid", "missing-rule", "empty-rule", "invalid-rule", "duplicate-rule", "changed-config", "missing-mmdb", "invalid-mmdb", "empty-yaml", "extra-rule", "malformed-yaml", "legacy-gfw", "wrong-asn-type", "missing-list", "invalid-list"}
+	cases := []string{"valid", "missing-rule", "empty-rule", "invalid-rule", "duplicate-rule", "changed-config", "missing-mmdb", "invalid-mmdb", "empty-yaml", "extra-rule", "malformed-yaml", "legacy-gfw", "quoted-pseudo-domain", "unquoted-float-domain", "wrong-asn-type", "missing-list", "invalid-list"}
 	for _, name := range cases {
 		t.Run(name, func(t *testing.T) {
 			root := t.TempDir()
@@ -35,7 +35,11 @@ func TestPublishGate(t *testing.T) {
 				}
 			}
 			for _, rule := range cfg.Output {
-				write(filepath.Join(rulesDir, rule.Filename), "payload:\n  - example.com\n")
+				if rule.Behavior == "domain" {
+					write(filepath.Join(rulesDir, rule.Filename), "payload:\n  - example.com\n  - '+.example.com'\n  - '+.123'\n")
+				} else {
+					write(filepath.Join(rulesDir, rule.Filename), "payload:\n  - 192.168.0.0/16\n")
+				}
 				write(filepath.Join(rulesDir, strings.TrimSuffix(rule.Filename, ".yaml")+".list"), "DOMAIN-SUFFIX,example.com\n")
 				write(filepath.Join(loonDir, strings.TrimSuffix(rule.Filename, ".yaml")+".lsr"), "DOMAIN,example.com\n")
 			}
@@ -88,13 +92,17 @@ func TestPublishGate(t *testing.T) {
 				write(filepath.Join(rulesDir, "ai-domain.list"), "payload:\n  - example.com\n")
 			case "legacy-gfw":
 				write(filepath.Join(rulesDir, "gfwlist-domain.yaml"), "payload:\n  - .http:\n  - .https:\n")
+			case "quoted-pseudo-domain":
+				write(filepath.Join(rulesDir, "gfwlist-domain.yaml"), "payload:\n  - '+.http:'\n  - '+.https:'\n")
+			case "unquoted-float-domain":
+				write(filepath.Join(rulesDir, "gfwlist-domain.yaml"), "payload:\n  - +.123\n")
 			case "malformed-yaml":
 				write(filepath.Join(rulesDir, "ai-domain.yaml"), "payload:\n  - unexpected: value\n")
 			case "extra-rule":
 				write(filepath.Join(loonDir, "stale.lsr"), "DOMAIN,example.com\n")
 			}
 			err = Validate(cfg, rulesDir, geoDir)
-			if (name == "valid" || name == "legacy-gfw") != (err == nil) {
+			if (name == "valid") != (err == nil) {
 				t.Fatalf("校验结果不符: %v", err)
 			}
 		})

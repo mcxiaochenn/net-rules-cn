@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"net-rules-cn/internal/types"
 )
@@ -79,13 +80,20 @@ func (w *Writer) formatDomain(entry types.Entry) string {
 	case "DOMAIN":
 		return entry.Payload
 	case "DOMAIN-SUFFIX":
-		return "." + entry.Payload
+		// mihomo behavior: domain 中 '+.example.com' 才同时匹配裸域与子域；
+		// 统一单引号包裹避免 '+.123' / '+.inf' / '+.nan' / '+.no' 等触发 YAML 标量歧义。
+		return formatYAMLSingleQuoted("+." + entry.Payload)
 	case "DOMAIN-KEYWORD":
 		// DOMAIN-KEYWORD 在 domain behavior 中不兼容，跳过
 		return ""
 	default:
 		return ""
 	}
+}
+
+// formatYAMLSingleQuoted 将字符串按 YAML 单引号标量格式转义包裹
+func formatYAMLSingleQuoted(value string) string {
+	return "'" + strings.ReplaceAll(value, "'", "''") + "'"
 }
 
 // formatIPCIDR 格式化 IP-CIDR 类型的条目

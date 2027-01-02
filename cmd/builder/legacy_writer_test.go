@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"net-rules-cn/internal/types"
 )
@@ -75,7 +76,7 @@ func (w *legacyWriter) formatDomain(entry types.Entry) string {
 	case "DOMAIN":
 		return entry.Payload
 	case "DOMAIN-SUFFIX":
-		return "." + entry.Payload
+		return "'+." + strings.ReplaceAll(entry.Payload, "'", "''") + "'"
 	case "DOMAIN-KEYWORD":
 		// DOMAIN-KEYWORD 在 domain behavior 中不兼容，跳过
 		return ""

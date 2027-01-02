@@ -591,10 +591,32 @@ func extractDomainFromABP(rule string) string {
 		rule = rule[:idx]
 	}
 
-	// 验证是否为有效域名
-	if rule == "" || strings.Contains(rule, " ") {
+	// 清理首尾点号
+	rule = strings.Trim(rule, ".")
+
+	// 验证是否为有效域名（过滤 http:/https: 等协议伪域名与非法条目）
+	if !isValidDomain(rule) {
 		return ""
 	}
 
 	return rule
+}
+
+// isValidDomain 判断提取结果是否为合法域名或 TLD，过滤协议头（如 http:/https:）等非域名条目
+func isValidDomain(s string) bool {
+	if s == "" || strings.ContainsAny(s, " \t\r\n:/\\?#@") || strings.Contains(s, "..") {
+		return false
+	}
+	for _, label := range strings.Split(s, ".") {
+		if label == "" || strings.HasPrefix(label, "-") || strings.HasSuffix(label, "-") {
+			return false
+		}
+		for i := 0; i < len(label); i++ {
+			c := label[i]
+			if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_') {
+				return false
+			}
+		}
+	}
+	return true
 }

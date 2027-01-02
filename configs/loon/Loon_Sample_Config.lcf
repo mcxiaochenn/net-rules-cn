@@ -85,7 +85,6 @@ AI = select,🇺🇸 美国,🇭🇰 香港,🇯🇵 日本,🇸🇬 新加坡,�
 # DOMAIN,sub.example.com,DIRECT
 DOMAIN-SUFFIX,local,DIRECT
 DOMAIN-SUFFIX,lan,DIRECT
-IP-CIDR,192.168.1.0/24,DIRECT,no-resolve
 IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
 IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
 IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
@@ -96,7 +95,6 @@ DOMAIN-SUFFIX,gvt1.com,节点选择
 DOMAIN-SUFFIX,gvt2.com,节点选择
 DOMAIN-SUFFIX,gvt3.com,节点选择
 DOMAIN-SUFFIX,android.clients.google.com,节点选择
-DOMAIN-SUFFIX,c.android.clients.google.com,节点选择
 DOMAIN-SUFFIX,dl.google.com,节点选择
 DOMAIN-SUFFIX,play.google.com,节点选择
 DOMAIN-SUFFIX,play.googleapis.com,节点选择

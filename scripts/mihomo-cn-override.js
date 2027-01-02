@@ -3,7 +3,7 @@
 // 基于 mcxiaochenn/net-rules-cn 聚合规则集的覆写脚本
 // 适用于 mihomo 内核客户端（FlClash / Clash Verge Rev / Mihomo Party 等）
 //
-// 版本：v2027.01.02.01
+// 版本：v2027.01.01.01
 // 规则来源：https://github.com/mcxiaochenn/net-rules-cn
 // 作者：辰渊尘(ChenDusk) — https://blog.mcxiaochen.top
 // ============================================================================
@@ -26,7 +26,6 @@
 // 需要直连的 IP 地址（CIDR 格式）
 const directIPs = [
   // ---- 局域网地址 ----
-  "192.168.1.0/24",          // 常见路由器局域网段
   "192.168.0.0/16",          // 所有 192.168.x.x 地址
 
   // ---- Tailscale 虚拟网络 ----
@@ -107,12 +106,13 @@ const ruleProviders = {
     "url": `${RULES_CDN_BASE}/gfwlist-domain.yaml`,
     "path": "./ruleset/gfwlist-domain.yaml"
   },
-  "non-china-tld": {
-    ...ruleProviderCommon,
-    "behavior": "domain",
-    "url": `${RULES_CDN_BASE}/non-china-tld.yaml`,
-    "path": "./ruleset/non-china-tld.yaml"
-  },
+  // 说明：白名单模式下已停用，避免客户端每日无效拉取（黑名单模式按需取消注释）
+  // "non-china-tld": {
+  //   ...ruleProviderCommon,
+  //   "behavior": "domain",
+  //   "url": `${RULES_CDN_BASE}/non-china-tld.yaml`,
+  //   "path": "./ruleset/non-china-tld.yaml"
+  // },
   "common-software": {
     ...ruleProviderCommon,
     "behavior": "domain",
@@ -145,14 +145,22 @@ const ruleProviders = {
   }
 };
 
-// 代理组通用配置
-const groupBaseOption = {
+// 代理组通用配置（select 组不混入 url-test 专用测速参数）
+const selectGroupBaseOption = {
+  "hidden": false
+};
+
+const urlTestGroupBaseOption = {
+  "type": "url-test",
   "interval": 300,
   "timeout": 3000,
   "url": "https://www.gstatic.com/generate_204",
   "lazy": true,
   "max-failed-times": 3,
-  "hidden": false
+  "tolerance": 100,
+  "include-all": true,
+  "hidden": true,
+  "empty-fallback": "DIRECT"
 };
 
 const ALL_NODE_EXCLUDE = "(?i)(?:直连|DIRECT|导航页|官网|流量|到期|剩余|订阅|网址|重置|公告|失联)";
@@ -166,7 +174,6 @@ const forceProxyDomains = [
   "gvt2.com",
   "gvt3.com",
   "android.clients.google.com",
-  "c.android.clients.google.com",
   "dl.google.com",
   "play.google.com",
   "play.googleapis.com",
@@ -254,7 +261,7 @@ function main(config) {
   config["proxy-groups"] = [
     // 主选择组
     {
-      ...groupBaseOption,
+      ...selectGroupBaseOption,
       "name": "节点选择",
       "type": "select",
       "proxies": [
@@ -266,49 +273,49 @@ function main(config) {
     },
     // 服务分组
     {
-      ...groupBaseOption,
+      ...selectGroupBaseOption,
       "name": "AI",
       "type": "select",
       "proxies": ["🇺🇸 美国", "🇭🇰 香港", "🇯🇵 日本", "🇸🇬 新加坡", "节点选择", "固定节点", "DIRECT"],
       "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/chatgpt.svg"
     },
     {
-      ...groupBaseOption,
+      ...selectGroupBaseOption,
       "name": "电报消息",
       "type": "select",
       "proxies": ["节点选择", "DIRECT"],
       "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/telegram.svg"
     },
     {
-      ...groupBaseOption,
+      ...selectGroupBaseOption,
       "name": "苹果服务",
       "type": "select",
       "proxies": ["DIRECT", "节点选择"],
       "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/apple.svg"
     },
     {
-      ...groupBaseOption,
+      ...selectGroupBaseOption,
       "name": "广告过滤",
       "type": "select",
       "proxies": ["DIRECT", "REJECT", "节点选择"],
       "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/bug.svg"
     },
     {
-      ...groupBaseOption,
+      ...selectGroupBaseOption,
       "name": "全局直连",
       "type": "select",
       "proxies": ["DIRECT", "节点选择"],
       "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/link.svg"
     },
     {
-      ...groupBaseOption,
+      ...selectGroupBaseOption,
       "name": "漏网之鱼",
       "type": "select",
       "proxies": ["节点选择", "DIRECT"],
       "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/fish.svg"
     },
     {
-      ...groupBaseOption,
+      ...selectGroupBaseOption,
       "name": "固定节点",
       "type": "select",
       "include-all": true,
@@ -317,36 +324,21 @@ function main(config) {
     },
     // 地区自动测速组（隐藏）
     ...regionGroups.map(g => ({
-      ...groupBaseOption,
+      ...urlTestGroupBaseOption,
       "name": g.name,
-      "type": "url-test",
-      "tolerance": 100,
-      "include-all": true,
       "exclude-filter": REGION_EXCLUDE,
       "filter": g.filter,
-      "hidden": true,
-      "empty-fallback": "DIRECT",
     })),
     {
-      ...groupBaseOption,
+      ...urlTestGroupBaseOption,
       "name": "全部节点",
-      "type": "url-test",
-      "tolerance": 100,
-      "include-all": true,
-      "exclude-filter": ALL_NODE_EXCLUDE,
-      "hidden": true,
-      "empty-fallback": "DIRECT",
+      "exclude-filter": REGION_EXCLUDE,
     },
     // DNS 专用出口（隐藏）：兼容 MiSub / MiHub 等订阅生成的 `#🌐 DNS 出口` 引用
     {
-      ...groupBaseOption,
+      ...urlTestGroupBaseOption,
       "name": "🌐 DNS 出口",
-      "type": "url-test",
-      "tolerance": 100,
-      "include-all": true,
-      "exclude-filter": ALL_NODE_EXCLUDE,
-      "hidden": true,
-      "empty-fallback": "DIRECT",
+      "exclude-filter": REGION_EXCLUDE,
     },
   ];
 
