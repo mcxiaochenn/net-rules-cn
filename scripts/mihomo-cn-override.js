@@ -3,7 +3,7 @@
 // 基于 mcxiaochenn/net-rules-cn 聚合规则集的覆写脚本
 // 适用于 mihomo 内核客户端（FlClash / Clash Verge Rev / Mihomo Party 等）
 //
-// 版本：v2027.01.01.01
+// 版本：v2027.01.02.01
 // 规则来源：https://github.com/mcxiaochenn/net-rules-cn
 // 作者：辰渊尘(ChenDusk) — https://blog.mcxiaochen.top
 // ============================================================================
